@@ -1,7 +1,7 @@
 import test from 'node:test';
 import './skills/nvr-storage/scripts/check.mjs';
 import assert from 'node:assert/strict';
-import {plan,upgrade,bitrate,motion,budget} from './lib/plan.mjs';
+import {plan,upgrade,bitrate,motion,budget,retention} from './lib/plan.mjs';
 import {examples as e} from './lib/examples.mjs';
 import {ceilTB,render} from './lib/output.mjs';
 test('capacity ceil to GB resists floating point noise',()=>{
@@ -10,6 +10,32 @@ test('capacity ceil to GB resists floating point noise',()=>{
  assert.equal(ceilTB(6.120001),6.121);
 });
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8, a+' ≠ '+b);
+test('overlapping retention is counted once, with separate expiry dates',()=>{
+ const a=retention(e.retention);
+ assert.deepEqual(a.bands.map(b=>[b.start,b.end,b.lowPct,b.highPct]),[[0,2,100,100],[2,10,30,40],[10,21,6,10],[21,45,4,4]]);
+ close(a.minTB,2.1672);close(a.maxTB,2.6136);assert.equal(a.fit,'overlap');
+ assert.equal(retention({...e.retention,capacityTB:3}).fit,'fits');
+ assert.equal(retention({...e.retention,capacityTB:2}).fit,'short');
+});
+test('zero windows, tied expiry, 100% cap and invalid rule values',()=>{
+ const off={...e.retention,continuousDays:0,motionDays:0,alertDays:0,detectionDays:0};
+ assert.equal(retention(off).fit,'empty');
+ const tied=retention({...off,alertDays:8,detectionDays:8,alertPct:80,detectionPct:60});
+ assert.equal(tied.bands.length,1);close(tied.highGB,8*324);close(tied.lowGB,8*324*.8);
+ const all=retention({...e.retention,continuousDays:45});
+ close(all.lowGB,45*324);close(all.highGB,all.lowGB);
+ assert.throws(()=>retention({...e.retention,motionPct:101}));
+ assert.throws(()=>retention({...e.retention,detectionDays:-1}));
+});
+test('retention bounds contain every union of three rules on a four-segment day',()=>{
+ const bits=n=>n.toString(2).replaceAll('0','').length;
+ for(let a=0;a<16;a++)for(let b=0;b<16;b++)for(let c=0;c<16;c++){
+  const input={...e.retention,motionPct:bits(a)*25,detectionPct:bits(b)*25,alertPct:bits(c)*25};
+  const estimate=retention(input);
+  const actual=estimate.fullDayGB*(2+8*bits(a|b|c)/4+11*bits(b|c)/4+24*bits(c)/4);
+  assert.ok(estimate.lowGB<=actual+1e-8&&estimate.highGB>=actual-1e-8);
+ }
+});
 test('deduct fixed cameras and extra tracks before allocating main video',()=>{
   assert.equal(budget(e.budget).safeKbps,2037);
   assert.equal(budget({...e.budget,extraKbps:512}).safeKbps,1525);

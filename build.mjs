@@ -1,7 +1,7 @@
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {examples,field,row,config,path} from './lib/examples.mjs';
 import {compute} from './lib/plan.mjs';
-import {render,compare} from './lib/output.mjs';
+import {render,compare,timeline} from './lib/output.mjs';
 import {copy,pages,links,repo} from './lib/content.mjs';
 import './lib/pages.mjs';
 const origin='https://footagespan.pages.dev';
@@ -46,7 +46,7 @@ for(const [task,c] of Object.entries(copy)){
  const fields=config[task].map(([k,l,...args])=>field(k,l,input[k],...args)).join('');
  const group=home?`<div id="groups">${input.groups.map(row).join('')}</div><button id="add" type="button">＋ Add group</button><p id="breakdown"></p><hr><h3>Storage &amp; retention</h3>`:'';
  const main=`<section class="hero"><div><h1>${c.heading}</h1><p>${c.lead}</p></div><img width="290" height="130" alt="" src="/device.svg"></section>
- <noscript>These are example results. Enable JavaScript to update them or use the open-source CLI.</noscript>
+ <noscript>These are example results. Enable JavaScript to update them or use the offline CLI.</noscript>
  <section class="work"><form id="inputs" class="card" data-task="${task}">
  <div class="top"><h2>${c.form}</h2><button id="reset" type="button">Reset example</button></div>
  <p>${c.hint}</p>${group}<div class="fields ${home?'trio':''}">${fields}</div><p class="note">${c.note}</p>
@@ -54,6 +54,7 @@ for(const [task,c] of Object.entries(copy)){
  <div class="summary"><section id="result" aria-live="polite" aria-label="Calculation result">${render(task,input,out)}</section>
  <div class="actions"><button id="copy" data-export>Copy plan link</button><button id="csv" data-export>Save CSV</button><button id="print" data-export>Print</button></div><span id="status" role="status"></span></div></section>
  ${out.options?`<section class="card" id="compare">${compare(out)}</section>`:''}
+ ${out.bands?`<section class="card" id="timeline">${timeline(out)}</section>`:''}
  ${home?'<div class="sponsorlink"><a href="/sponsor">Sponsor this calculator ↗</a></div>':''}
  <div class="read"><article>${c.article}</article>${guideList(url)}</div>`;
  save(url==='/'?'index.html':url.slice(1)+'.html',layout(url,c.title,c.lead,main,task));

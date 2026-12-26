@@ -79,6 +79,16 @@ dd{font-size:21px;font-weight:600;margin-top:5px;letter-spacing:-.03em;overflow-
 #status:not(:empty){margin-top:12px}
 #compare{margin:22px 0 10px}
 #compare:empty{display:none}
+#timeline{margin-top:22px}
+#timeline:empty{display:none}
+.retention-bands{margin-top:20px}
+.band{display:grid;grid-template-columns:minmax(200px,1.4fr) 1.5fr .65fr 1fr;gap:18px;align-items:center;padding:14px 0;border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
+.band small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+.range{position:relative;height:17px;background:#eef3ef;border-radius:4px;overflow:hidden;print-color-adjust:exact}
+.range i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(-45deg,#91c5a8 0 4px,#c2e7d0 4px 7px)}
+.range i+i{background:var(--green)}
+.band strong,.band span{text-align:right;overflow-wrap:anywhere}
+@media(max-width:780px){.band{grid-template-columns:1fr 1fr;gap:9px}.band>div{grid-column:1/-1}.band span{text-align:left}}
 .chart{margin:20px 0}
 .size{gap:16px;padding:9px 12px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
 .size b{width:86px;color:var(--ink)}

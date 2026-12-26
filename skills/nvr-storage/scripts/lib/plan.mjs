@@ -73,4 +73,34 @@ export function budget({capacityTB,goalDays,reservePct,fixedGB,count,hours,extra
   return {dailyGB,committedGB,remainingGB,mainMbps,safeKbps,
     deficitGB:Math.max(0,committedGB-dailyGB)};
 }
-export const compute={plan,upgrade,bitrate,motion,budget};
+// Each retained segment consumes space once. For unknown intersections the
+// union is between the largest single share and the sum capped at 100%.
+export function retention(input) {
+  const {count,mbps,capacityTB,reservePct,continuousDays}=input;
+  const fullDayGB=numberIn(count,1,1000,'Cameras',true)*numberIn(mbps,0.001,1000,'Mbps')*10.8;
+  const usableFraction=fraction(reservePct);
+  const policies=[['Continuous',numberIn(continuousDays,0,3650,'Continuous days',true),100]];
+  for(const type of ['motion','alert','detection']){
+    const title=type[0].toUpperCase()+type.slice(1);
+    policies.push([title,numberIn(input[type+'Days'],0,3650,title+' days',true),
+      numberIn(input[type+'Pct'],0,100,title+' share')]);
+  }
+  const ends=[...new Set(policies.map(([,days])=>days).filter(Boolean))].sort((a,b)=>a-b);
+  let start=0, lowGB=0, highGB=0;
+  const bands=ends.map(end=>{
+    const active=policies.filter(([,days,pct])=>days>=end && pct>0);
+    const lowPct=Math.max(0,...active.map(([, ,p])=>p));
+    const highPct=Math.min(100,active.reduce((s,[, ,p])=>s+p,0));
+    const volume=(end-start)*fullDayGB/100;
+    const band={start,end,rules:active.map(([name])=>name),lowPct,highPct,lowGB:volume*lowPct,highGB:volume*highPct};
+    lowGB+=band.lowGB;
+    highGB+=band.highGB;
+    start=end;
+    return band;
+  });
+  const usableGB=disk(capacityTB)*1000*usableFraction;
+  const minTB=lowGB/usableFraction/1000, maxTB=highGB/usableFraction/1000;
+  const fit=highGB===0?'empty':usableGB+1e-8>=highGB?'fits':usableGB+1e-8<lowGB?'short':'overlap';
+  return {fullDayGB,usableGB,lowGB,highGB,minTB,maxTB,fit,bands};
+}
+export const compute={plan,upgrade,bitrate,motion,budget,retention};

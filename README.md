@@ -13,6 +13,7 @@ How long will a recorder keep footage from four continuous cameras and two event
 | Events, clip length, pre/post roll | [Motion calculator](https://footagespan.pages.dev/motion-recording) | Minutes/day, daily GB and a busier scenario |
 | Original file size and seconds | [Bitrate calculator](https://footagespan.pages.dev/clip-bitrate) | Average Mbps including extra stored streams |
 | Fixed disk and retention target | [Bitrate budget](https://footagespan.pages.dev/recording-budget) | Main-stream kbps per camera after fixed daily use and extra tracks |
+| Different expiry dates for shared recordings | [Frigate storage calculator](https://footagespan.pages.dev/frigate-storage-calculator) | Lower and upper disk estimates by footage age |
 
 ## Run a plan locally
 
@@ -50,6 +51,12 @@ node scripts/cli.mjs plan --example --link
 Drop `--example` to read your own JSON from stdin. The optional `--link` flag returns an `editUrl` for the matching web calculator alongside the usual results. It uses only the calculator’s numeric fields and never opens the link. Anyone with the link can read those numbers. The browser can change the assumptions, print a report or export CSV. The offline script has no ads and makes no network requests.
 
 From the full repository, the same flags work with `node cli.mjs`. You can also import `compute` from `lib/plan.mjs`. The site has no POST endpoint. See [SKILL.md](skills/nvr-storage/SKILL.md) for the input checklist, examples and limits.
+
+## Frigate retention example
+
+With the current source checkout, run `node cli.mjs retention --example --link`. The v1.1.0 ZIP covers the first five tasks. Use the current [skill directory](skills/nvr-storage) for the additional retention calculation.
+
+Six 5 Mbps cameras keep two days of continuous footage, ten days of motion, 21 days of detections and 45 days of alerts. A 2.5 TB disk with a 10% reserve might fit. If the motion, detection and alert shares are 30%, 6% and 4%, the example needs 2.1672 to 2.6136 TB before reserving space on the disk. The range is a bound on shared segments, not a confidence interval. Check the `bands` field to see which rules are still active at each age. This independent calculator has no connection to a running recorder.
 
 ## Limits
 
