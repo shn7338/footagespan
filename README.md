@@ -1,0 +1,54 @@
+# FootageSpan
+
+[Open the NVR storage calculator](https://footagespan.pages.dev/) · [Runnable examples](https://footagespan.pages.dev/tools.json) · [Assumptions](https://footagespan.pages.dev/about)
+
+How long will a recorder keep footage from four continuous cameras and two event-only cameras? What size disk would keep 30 days? FootageSpan answers both questions in the browser or from a local command line. It requires no footage, camera login, network address or account.
+
+| Start with | Open | Get |
+| --- | --- | --- |
+| Camera groups, average Mbps, saved hours, disk and reserve | [Storage planner](https://footagespan.pages.dev/) | GB/day, estimated days, required TB and a capacity comparison |
+| A full disk and observed history | [Upgrade estimator](https://footagespan.pages.dev/nvr-upgrade) | Projected days under a different recording load |
+| Events, clip length, pre/post roll | [Motion calculator](https://footagespan.pages.dev/motion-recording) | Minutes/day, daily GB and a busier scenario |
+| Original file size and seconds | [Bitrate calculator](https://footagespan.pages.dev/clip-bitrate) | Average Mbps including extra stored streams |
+
+## Run a plan locally
+
+Node.js 20 or newer. No packages, network requests, keys or install scripts.
+
+```sh
+git clone https://github.com/shn7338/footagespan.git
+cd footagespan
+node --test test.mjs
+node cli.mjs plan '{"capacityTB":4,"goalDays":30,"reservePct":10,"groups":[{"count":4,"mbps":4,"hours":24},{"count":2,"mbps":2,"hours":6}]}'
+```
+
+This example records 183.6 GB/day. With 3.6 TB usable, estimated history is 19.61 days when rounded to two decimals. The 30-day requirement is 6.12 TB before reserve. The first listed capacity that meets this target is 8 TB. The website truncates displayed days to avoid rounding a shortfall up to a full day.
+
+For an existing recorder, change only the inputs you actually know.
+
+```sh
+node cli.mjs upgrade '{"oldTB":2,"observedDays":8,"newTB":8,"goalDays":30,"changePct":25}'
+node cli.mjs motion '{"events":100,"clipSeconds":45,"paddingSeconds":15,"windowHours":24,"mbps":4}'
+node cli.mjs bitrate '{"sizeMB":300,"seconds":600,"extraKbps":512}'
+```
+
+Expected results are 25.6 days, 3 GB per day, and 4.512 Mbps respectively. You can also pipe JSON on stdin. Invalid numbers exit with a nonzero code. Find the full input examples, ranges and sample output at [tools.json](https://footagespan.pages.dev/tools.json). The CLI also returns comparison rows for plan and upgrade.
+
+## For agents and integrations
+
+Use the [local skill](skills/nvr-storage/SKILL.md) or import `compute` from `lib/plan.mjs`. Return both the assumptions and the result. The site is static. It has no POST endpoint. To share an editable plan, append `#p=` and `encodeURIComponent(JSON.stringify(input))` to the matching live URL. Only include the numeric input fields shown above. The web interface can print or save CSV.
+
+## Limits
+
+- Decimal TB, GB, MB and Mbps. Use the average combined rate of **saved** streams, including additional tracks only once. Daily GB = sum of cameras × Mbps × hours × 0.45.
+- Use storage after RAID. Choose an explicit reserve. The 10% default is illustrative. A measured overwrite cycle already incorporates overhead.
+- The motion estimate caps summed clips at the recording window. Overlapping events, changing scenes and separate retention limits can change real results.
+- No guarantee of disk compatibility, recorder throughput, image quality, evidence availability or regulatory retention. Check the hardware documentation.
+- To build the static files, run `node build.mjs`. Serve `dist/` on a static host with extensionless HTML routes. A default build has no advertising scripts or site verification data.
+
+## Worked examples and feedback
+
+[Four cameras on 2 TB](https://footagespan.pages.dev/four-cameras) · [30-day recording budget](https://footagespan.pages.dev/recording-budget) · [Missing days](https://footagespan.pages.dev/missing-days)
+
+[Report a calculation issue](https://github.com/shn7338/footagespan/issues/new) with synthetic inputs. Never post camera locations, footage or credentials. [Commercial sponsorship inquiries](https://footagespan.pages.dev/sponsor) are separate from calculation results.
+

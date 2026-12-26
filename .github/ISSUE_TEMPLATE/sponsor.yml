@@ -1,0 +1,12 @@
+name: Sponsorship inquiry
+description: Public business information only. The private form is at https://footagespan.pages.dev/sponsor
+title: "[Sponsor] "
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Public proposal
+      description: Brand, product page, region and preferred month. Do not include any personal, customer, device or payment information.
+    validations:
+      required: true
+
