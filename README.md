@@ -10,6 +10,7 @@ How long will a recorder keep footage from four continuous cameras and two event
 | A full disk and observed history | [Upgrade estimator](https://footagespan.pages.dev/nvr-upgrade) | Projected days under a different recording load |
 | Events, clip length, pre/post roll | [Motion calculator](https://footagespan.pages.dev/motion-recording) | Minutes/day, daily GB and a busier scenario |
 | Original file size and seconds | [Bitrate calculator](https://footagespan.pages.dev/clip-bitrate) | Average Mbps including extra stored streams |
+| Fixed disk and retention target | [Bitrate budget](https://footagespan.pages.dev/recording-budget) | Main-stream kbps per camera after fixed daily use and extra tracks |
 
 ## Run a plan locally
 
@@ -30,9 +31,10 @@ For an existing recorder, change only the inputs you actually know.
 node cli.mjs upgrade '{"oldTB":2,"observedDays":8,"newTB":8,"goalDays":30,"changePct":25}'
 node cli.mjs motion '{"events":100,"clipSeconds":45,"paddingSeconds":15,"windowHours":24,"mbps":4}'
 node cli.mjs bitrate '{"sizeMB":300,"seconds":600,"extraKbps":512}'
+node cli.mjs budget '{"capacityTB":8,"goalDays":30,"reservePct":10,"fixedGB":108,"count":6,"hours":24,"extraKbps":0}'
 ```
 
-Expected results are 25.6 days, 3 GB per day, and 4.512 Mbps respectively. You can also pipe JSON on stdin. Invalid numbers exit with a nonzero code. Find the full input examples, ranges and sample output at [tools.json](https://footagespan.pages.dev/tools.json). The CLI also returns comparison rows for plan and upgrade.
+The first three examples give 25.6 days, 3 GB per day, and 4.512 Mbps respectively. The budget example gives 2,037 kbps per camera. A budget with no space left returns zero kbps and reports any excess as `deficitGB`. You can also pipe JSON on stdin. Invalid numbers exit with a nonzero code. Find the full input examples, ranges and sample output at [tools.json](https://footagespan.pages.dev/tools.json). The CLI also returns comparison rows for plan and upgrade.
 
 ## For agents and integrations
 

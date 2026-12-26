@@ -1,7 +1,7 @@
 import { compute } from './lib/plan.mjs';
 try {
   const [task, json] = process.argv.slice(2);
-  if (!Object.hasOwn(compute,task)) throw new Error("Choose plan, upgrade, bitrate or motion.");
+  if (!Object.hasOwn(compute,task)) throw new Error("Choose plan, upgrade, budget, bitrate or motion.");
   let payload=json;
   if (!payload) {
     process.stdin.setEncoding('utf8');

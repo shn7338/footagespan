@@ -7,7 +7,8 @@ Run commands in the FootageSpan repository root with Node.js 20+. No setup or ca
 
 1. If the user has a full disk and consistent overwrite history, use `upgrade`. Otherwise choose `plan` and gather camera count, total stored Mbps per camera and saved hours/day for each group. Ask for missing inputs or label a range of assumptions.
 2. If bitrate is unknown, use `bitrate` on a native sample's decimal MB and elapsed seconds. If motion activity is known, use `motion` for recorded hours. Do not request a video upload, credentials or device addresses.
-3. Pass only numbers as JSON via stdin to `node cli.mjs plan` or another listed command. See [examples](../../README.md) for the other tasks.
+3. For a fixed disk and desired history, use `budget`. Deduct other cameras once as fixed daily GB. Report the available average rate per camera and flag a zero rate as an infeasible plan.
+4. Pass only numbers as JSON via stdin to `node cli.mjs plan` or another listed command. See [examples](../../README.md) for the other tasks.
 
 ```json
 {"capacityTB":4,"goalDays":30,"reservePct":10,"groups":[{"count":4,"mbps":4,"hours":24},{"count":2,"mbps":2,"hours":6}]}
