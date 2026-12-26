@@ -1,4 +1,5 @@
 import test from 'node:test';
+import './skills/nvr-storage/scripts/check.mjs';
 import assert from 'node:assert/strict';
 import {plan,upgrade,bitrate,motion,budget} from './lib/plan.mjs';
 import {examples as e} from './lib/examples.mjs';

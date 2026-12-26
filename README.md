@@ -1,8 +1,10 @@
-# FootageSpan
+# FootageSpan · NVR and CCTV storage calculator
 
 [Open the NVR storage calculator](https://footagespan.pages.dev/) · [Runnable examples](https://footagespan.pages.dev/tools.json) · [Assumptions](https://footagespan.pages.dev/about)
 
 How long will a recorder keep footage from four continuous cameras and two event-only cameras? What size disk would keep 30 days? FootageSpan answers both questions in the browser or from a local command line. It requires no footage, camera login, network address or account.
+
+**Try an upgrade** · [Open a 2 TB to 8 TB example](https://footagespan.pages.dev/nvr-upgrade#p=%7B%22oldTB%22%3A2%2C%22observedDays%22%3A8%2C%22newTB%22%3A8%2C%22goalDays%22%3A30%2C%22changePct%22%3A25%7D). A full 2 TB recorder with eight days of history would hold 32 days on 8 TB at the current load. Add 25% more recorded data and it drops to 25.6 days, short of a 30-day target.
 
 | Start with | Open | Get |
 | --- | --- | --- |
@@ -38,7 +40,16 @@ The first three examples give 25.6 days, 3 GB per day, and 4.512 Mbps respective
 
 ## For agents and integrations
 
-Use the [local skill](skills/nvr-storage/SKILL.md) or import `compute` from `lib/plan.mjs`. Return both the assumptions and the result. The site is static. It has no POST endpoint. To share an editable plan, append `#p=` and `encodeURIComponent(JSON.stringify(input))` to the matching live URL. Only include the numeric input fields shown above. The web interface can print or save CSV.
+[Download the standalone skill](https://github.com/shn7338/footagespan/releases/latest/download/nvr-storage.zip) or copy only [skills/nvr-storage](skills/nvr-storage). Extract to a new directory. From inside `nvr-storage`, run these commands with Node.js 20 or newer.
+
+```sh
+node --test scripts/check.mjs
+node scripts/cli.mjs plan --example --link
+```
+
+Drop `--example` to read your own JSON from stdin. The optional `--link` flag returns an `editUrl` for the matching web calculator alongside the usual results. It uses only the calculator’s numeric fields and never opens the link. Anyone with the link can read those numbers. The browser can change the assumptions, print a report or export CSV. The offline script has no ads and makes no network requests.
+
+From the full repository, the same flags work with `node cli.mjs`. You can also import `compute` from `lib/plan.mjs`. The site has no POST endpoint. See [SKILL.md](skills/nvr-storage/SKILL.md) for the input checklist, examples and limits.
 
 ## Limits
 
