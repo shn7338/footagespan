@@ -54,9 +54,9 @@ From the full repository, the same flags work with `node cli.mjs`. You can also 
 
 ## Frigate retention example
 
-With the current source checkout, run `node cli.mjs retention --example --link`. The v1.1.0 ZIP covers the first five tasks. Use the current [skill directory](skills/nvr-storage) for the additional retention calculation.
+Use `node cli.mjs retention --example --link` in the source checkout or `node scripts/cli.mjs retention --example --link` inside the extracted skill (v1.2.0 or later).
 
-Six 5 Mbps cameras keep two days of continuous footage, ten days of motion, 21 days of detections and 45 days of alerts. A 2.5 TB disk with a 10% reserve might fit. If the motion, detection and alert shares are 30%, 6% and 4%, the example needs 2.1672 to 2.6136 TB before reserving space on the disk. The range is a bound on shared segments, not a confidence interval. Check the `bands` field to see which rules are still active at each age. This independent calculator has no connection to a running recorder.
+Six 5 Mbps cameras keep two days of continuous footage, ten days of motion, 21 days of detections and 45 days of alerts. A 2.5 TB disk with a 10% reserve might fit. If the motion, detection and alert shares are 30%, 6% and 4%, the example needs 2.1672 to 2.6136 TB of total capacity including that reserve. The range reflects unknown overlap among shared segments. Check the `bands` field to see which rules are still active at each age. This independent calculator has no connection to a running recorder.
 
 ## Limits
 
