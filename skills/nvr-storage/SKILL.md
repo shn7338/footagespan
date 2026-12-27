@@ -1,6 +1,6 @@
 ---
 name: nvr-storage
-description: Estimate CCTV storage, NVR recording days and hard drive upgrades using supplied numeric measurements. Use for mixed camera groups, motion windows and native clip sizes.
+description: Estimate CCTV storage, NVR recording days and hard drive upgrades using supplied numeric measurements. Use for four-bay RAID expansion, mixed cameras, Frigate retention and clip sizes.
 ---
 
 Run from the directory containing this file with Node.js 20 or newer. The included scripts work offline without the rest of the repository or any packages. No camera access is needed.
@@ -23,11 +23,14 @@ Check for 183.6 daily GB and 6.12 required TB. The example disk falls short. Eac
 
 | Task | Numeric input example | Expected answer |
 | --- | --- | --- |
+| raid | `{"count":6,"futureCount":14,"mbps":6,"futureMbps":6,"hours":24,"goalDays":30,"driveTB":12,"reservePct":10}` | 3 disks now and 4 later in RAID 5 |
 | upgrade | `{"oldTB":2,"observedDays":8,"newTB":8,"goalDays":30,"changePct":25}` | 25.6 days if recording load rises 25% |
 | budget | `{"capacityTB":8,"goalDays":30,"reservePct":10,"fixedGB":108,"count":6,"hours":24,"extraKbps":0}` | 2,037 kbps average per camera |
 | bitrate | `{"sizeMB":300,"seconds":600,"extraKbps":512}` | 4.512 Mbps including a separately saved stream |
 | motion | `{"events":100,"clipSeconds":45,"paddingSeconds":15,"windowHours":24,"mbps":4}` | 100 minutes and 3 GB per day |
 | retention | `{"count":6,"mbps":5,"capacityTB":2.5,"reservePct":10,"continuousDays":2,"motionDays":10,"motionPct":30,"alertDays":45,"alertPct":4,"detectionDays":21,"detectionPct":6}` | 2.1672–2.6136 TB depending on overlap |
+
+For `raid` use equal disks and one common schedule. Future count includes all original cameras. Future Mbps is the average for all cameras then. Read `layouts` for the supported comparison rows. A null minimum count means none fits. The two size thresholds assume RAID 5 with four disks later, starting with either two mirrored disks or three in RAID 5. Treat these as separate builds. Do not assume an in-place conversion is supported.
 
 Each retention window is a total age in days. Shares are percentages of a full day’s video bytes, including qualifying capture windows. Report both bounds when `fit` is `overlap`. The interval describes uncertainty about shared video segments at the specified rates. It cannot predict future activity or storage used by exports.
 

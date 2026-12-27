@@ -13,7 +13,7 @@ function editLink(task, input) {
 
 try {
   const [task, ...args] = process.argv.slice(2);
-  if (!Object.hasOwn(compute, task)) throw new Error('Choose plan, upgrade, budget, bitrate, motion or retention.');
+  if (!Object.hasOwn(compute, task)) throw new Error('Choose plan, upgrade, budget, bitrate, motion, retention or raid.');
   const link = args.includes('--link');
   const demo = args.includes('--example');
   const values = args.filter(arg => arg !== '--link' && arg !== '--example');

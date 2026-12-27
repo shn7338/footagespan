@@ -103,4 +103,33 @@ export function retention(input) {
   const fit=highGB===0?'empty':usableGB+1e-8>=highGB?'fits':usableGB+1e-8<lowGB?'short':'overlap';
   return {fullDayGB,usableGB,lowGB,highGB,minTB,maxTB,fit,bands};
 }
-export const compute={plan,upgrade,bitrate,motion,budget,retention};
+// Each row is a separate equal-drive array. A capacity comparison says
+// nothing about whether an existing recorder can change layouts in place.
+export function raid({count,futureCount,mbps,futureMbps,hours,driveTB,goalDays,reservePct}) {
+  numberIn(count,1,1000,'Current cameras',true);
+  numberIn(futureCount,count,1000,'Total cameras after expansion',true);
+  numberIn(mbps,0.001,1000,'Current Mbps per camera');
+  numberIn(futureMbps,0.001,1000,'Future average Mbps per camera');
+  numberIn(hours,0.001,24,'Saved hours per day');
+  const available=fraction(reservePct);
+  const nowGB=count*mbps*hours*0.45;
+  const futureGB=futureCount*futureMbps*hours*0.45;
+  const nowTB=nowGB*target(goalDays)/(1000*available);
+  const futureTB=futureGB*goalDays/(1000*available);
+  const layouts=[[2,1,1],[3,5,2],[4,5,3],[4,6,2],[4,10,2]].map(([drives,level,dataDisks])=>{
+    const arrayTB=dataDisks*disk(driveTB);
+    const usableGB=arrayTB*1000*available;
+    // Compare before rounding anything for display, allowing only float noise.
+    const fits=need=>need<=arrayTB*(1+Number.EPSILON*8);
+    return {drives,level,arrayTB,usableGB,nowDays:usableGB/nowGB,futureDays:usableGB/futureGB,
+      nowMinDriveTB:nowTB/dataDisks,futureMinDriveTB:futureTB/dataDisks,
+      nowFits:fits(nowTB),futureFits:fits(futureTB)};
+  });
+  const [pair,trio,four]=layouts;
+  const minimum=key=>layouts.find(l=>l[key])?.drives??null;
+  return {nowGB,futureGB,nowTB,futureTB,
+    minDrivesNow:minimum('nowFits'),minDrivesFuture:minimum('futureFits'),
+    pairToFourTB:Math.max(pair.nowMinDriveTB,four.futureMinDriveTB),
+    trioToFourTB:Math.max(trio.nowMinDriveTB,four.futureMinDriveTB),layouts};
+}
+export const compute={plan,upgrade,bitrate,motion,budget,retention,raid};

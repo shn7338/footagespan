@@ -14,6 +14,7 @@ How long will a recorder keep footage from four continuous cameras and two event
 | Original file size and seconds | [Bitrate calculator](https://footagespan.pages.dev/clip-bitrate) | Average Mbps including extra stored streams |
 | Fixed disk and retention target | [Bitrate budget](https://footagespan.pages.dev/recording-budget) | Main-stream kbps per camera after fixed daily use and extra tracks |
 | Different expiry dates for shared recordings | [Frigate storage calculator](https://footagespan.pages.dev/frigate-storage-calculator) | Lower and upper disk estimates by footage age |
+| A four-bay recorder and two stages of camera growth | [NVR RAID calculator](https://footagespan.pages.dev/nvr-raid-calculator) | Days per layout, minimum drive counts and minimum TB per drive at both stages |
 
 ## Run a plan locally
 
@@ -51,6 +52,14 @@ node scripts/cli.mjs plan --example --link
 Drop `--example` to read your own JSON from stdin. The optional `--link` flag returns an `editUrl` for the matching web calculator alongside the usual results. It uses only the calculator’s numeric fields and never opens the link. Anyone with the link can read those numbers. The browser can change the assumptions, print a report or export CSV. The offline script has no ads and makes no network requests.
 
 From the full repository, the same flags work with `node cli.mjs`. You can also import `compute` from `lib/plan.mjs`. The site has no POST endpoint. See [SKILL.md](skills/nvr-storage/SKILL.md) for the input checklist, examples and limits.
+
+## Four-bay NVR example
+
+Run `node cli.mjs raid --example --link` in the checkout or `node scripts/cli.mjs raid --example --link` in the portable skill (v1.3.0 or later).
+
+Six cameras today, fourteen later, all storing 6 Mbps for 24 hours a day. The goal is 30 days with a 10% reserve. A pair of 12 TB disks in RAID 1 is too small today. Three 12 TB disks in RAID 5 fit today, and four in RAID 5 fit later. The first stage drives the minimum for a mirror followed by a four-disk RAID 5 (12.96 TB per disk). Starting with three disks in RAID 5 shifts the minimum to the second stage (10.08 TB per disk).
+
+Check the `layouts` array for both stages, including RAID 6 and RAID 10 at four disks. Each row describes a separate new array. A `null` minimum drive count means none of the modeled layouts fits. The comparison assumes equal disks without a hot spare. Verify model support, backups and migration options separately.
 
 ## Frigate retention example
 

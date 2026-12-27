@@ -1,15 +1,57 @@
 import test from 'node:test';
 import './skills/nvr-storage/scripts/check.mjs';
 import assert from 'node:assert/strict';
-import {plan,upgrade,bitrate,motion,budget,retention} from './lib/plan.mjs';
+import {plan,upgrade,bitrate,motion,budget,retention,raid} from './lib/plan.mjs';
 import {examples as e} from './lib/examples.mjs';
-import {ceilTB,render} from './lib/output.mjs';
+import {ceilTB,render,arrayComparison,compare} from './lib/output.mjs';
 test('capacity ceil to GB resists floating point noise',()=>{
  const html=render('plan',e.plan,plan(e.plan));
  assert.match(html,/6\.12 TB/);assert.match(html,/Add 2\.12 TB/);
  assert.equal(ceilTB(6.120001),6.121);
 });
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8, a+' ≠ '+b);
+test('mixed schedules transfer their daily volume and reserve without reusing post-RAID storage as a drive size',()=>{
+ const p=plan(e.plan);
+ const link=compare(p).match(/nvr-raid-calculator#p=([^"]+)/)[1];
+ const input=JSON.parse(decodeURIComponent(link));
+ const a=raid(input);
+ close(a.nowGB,p.dailyGB);close(a.nowTB,p.neededTB);assert.equal(input.driveTB,12);
+ assert.doesNotMatch(compare(upgrade(e.upgrade)),/nvr-raid-calculator#p=/);
+});
+test('expansion can be constrained by the first mirror, not the final array',()=>{
+ const a=raid(e.raid);
+ assert.deepEqual([a.minDrivesNow,a.minDrivesFuture],[3,4]);
+ close(a.nowGB,388.8);close(a.futureGB,907.2);
+ close(a.pairToFourTB,12.96);close(a.trioToFourTB,10.08);
+ assert.deepEqual(a.layouts.map(r=>r.arrayTB),[12,24,36,24,24]);
+ assert.deepEqual(a.layouts.map(r=>r.futureFits),[false,false,true,false,false]);
+ close(a.layouts[0].nowDays,10800/388.8);close(a.layouts[2].futureDays,32400/907.2);
+ assert.equal(raid({...e.raid,driveTB:16}).minDrivesNow,2);
+ assert.match(arrayComparison(a,e.raid),/35.71 days/);
+});
+test('four-bay sizing rejects invalid camera totals, and reports no fit without forcing a size',()=>{
+ for (const o of [{count:0},{futureCount:5},{futureCount:6.5},{driveTB:0},{reservePct:100},{futureMbps:0},{hours:24.01},{mbps:NaN},{goalDays:0}]) assert.throws(()=>raid({...e.raid,...o}));
+ const i={...e.raid,driveTB:1};const a=raid(i);
+ assert.equal(a.minDrivesNow,null);assert.equal(a.minDrivesFuture,null);
+ assert.match(render('raid',i,a),/— → —/);
+});
+test('every layout agrees with an independent camera group at each stage and its exact disk threshold',()=>{
+ for(let i=1;i<=120;i++){
+  const input={...e.raid,goalDays:i,hours:i%24+1,mbps:i%8+1,futureMbps:i%17+1,reservePct:i%76};
+  const out=raid(input);
+  for(const [index,r] of out.layouts.entries()){
+   const group=(count,mbps)=>plan({...input,capacityTB:r.arrayTB,groups:[{count,mbps,hours:input.hours}]});
+   const now=group(input.count,input.mbps),future=group(input.futureCount,input.futureMbps);
+   close(now.days,r.nowDays);close(future.days,r.futureDays);
+   assert.equal(now.meetsGoal,r.nowFits);assert.equal(future.meetsGoal,r.futureFits);
+   for(const stage of ['now','future']){
+    const fits=driveTB=>raid({...input,driveTB}).layouts[index][stage+'Fits'];
+    const min=r[stage+'MinDriveTB'];
+    assert.ok(fits(min));assert.ok(!fits(min*(1-1e-7)));
+   }
+  }
+ }
+});
 test('overlapping retention is counted once, with separate expiry dates',()=>{
  const a=retention(e.retention);
  assert.deepEqual(a.bands.map(b=>[b.start,b.end,b.lowPct,b.highPct]),[[0,2,100,100],[2,10,30,40],[10,21,6,10],[21,45,4,4]]);

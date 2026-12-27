@@ -1,7 +1,7 @@
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {examples,field,row,config,path} from './lib/examples.mjs';
 import {compute} from './lib/plan.mjs';
-import {render,compare,timeline} from './lib/output.mjs';
+import {render,compare,timeline,arrayComparison} from './lib/output.mjs';
 import {copy,pages,links,repo} from './lib/content.mjs';
 import './lib/pages.mjs';
 const origin='https://footagespan.pages.dev';
@@ -19,7 +19,7 @@ const indexToken=process.env.INDEX_FILE;
 if(indexToken&&/^[a-f0-9]{32}$/.test(indexToken))save(indexToken+'.txt',indexToken);
 const ad=slot?`<aside class="ad"><small>Advertisement</small><ins class="adsbygoogle" style="display:block" data-ad-client="ca-${pub}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></aside>`:'';
 function layout(url,title,lead,main,task='',noindex=false){
- const names={plan:'Storage',upgrade:'Upgrade',motion:'Motion',bitrate:'Bitrate',budget:'Budget',retention:'Frigate'};
+ const names={plan:'Storage',upgrade:'Upgrade',motion:'Motion',bitrate:'Bitrate',budget:'Budget',retention:'Frigate',raid:'RAID'};
  const nav=Object.entries(names).map(([k,n])=>`<a href="${path[k]}" aria-label="${n} · ${links[k]}" ${url===path[k]?'aria-current="page"':''}>${n}</a>`).join('');
  const adsAllowed=!!task||['/four-cameras','/missing-days','/recording-budget'].includes(url);
  const meta=task?{name:copy[task].heading,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}}:{name:title};
@@ -55,6 +55,7 @@ for(const [task,c] of Object.entries(copy)){
  <div class="actions"><button id="copy" data-export>Copy plan link</button><button id="csv" data-export>Save CSV</button><button id="print" data-export>Print</button></div><span id="status" role="status"></span></div></section>
  ${out.options?`<section class="card" id="compare">${compare(out)}</section>`:''}
  ${out.bands?`<section class="card" id="timeline">${timeline(out)}</section>`:''}
+ ${out.layouts?`<section class="card" id="layouts">${arrayComparison(out,input)}</section>`:''}
  ${home?'<div class="sponsorlink" id="sponsorship"><a href="/sponsor">Sponsor this calculator ↗</a></div>':''}
  <div class="read"><article>${c.article}</article>${guideList(url)}</div>`;
  save(url==='/'?'index.html':url.slice(1)+'.html',layout(url,c.title,c.lead,main,task));

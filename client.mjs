@@ -1,6 +1,6 @@
 import {compute} from './lib/plan.mjs';
 import {config,examples,row,encodePlan} from './lib/examples.mjs';
-import {render,compare,fmt,timeline} from './lib/output.mjs';
+import {render,compare,fmt,timeline,arrayComparison} from './lib/output.mjs';
 const $=id=>document.getElementById(id);
 const task=$('inputs').dataset.task, grouped=task==='plan', charted=grouped||task==='upgrade';
 const output=$('result'), notice=$('status');
@@ -26,6 +26,7 @@ function refresh(){
   output.innerHTML=render(task,input,out);
   if(charted)$('compare').innerHTML=compare(out);
   if(task==='retention')$('timeline').innerHTML=timeline(out);
+  if(task==='raid')$('layouts').innerHTML=arrayComparison(out,input);
   if(grouped)$('breakdown').textContent=out.byGroupGB.map((g,i)=>'Group '+(i+1)+' · '+fmt(g)+' GB/day').join('     /     ');
   current={input,out};
  } catch(e) {
@@ -33,6 +34,7 @@ function refresh(){
   output.querySelector('p').textContent=e.message;
   if(charted)$('compare').textContent='';
   if(task==='retention')$('timeline').textContent='';
+  if(task==='raid')$('layouts').textContent='';
   if(grouped)$('breakdown').textContent='';
   current=null;
  }
@@ -74,6 +76,10 @@ $('csv').onclick=()=>{
  const lines=[['Field','Value'],...fields.map(k=>[k,input[k]]),...Object.entries(out).filter(([,v])=>typeof v==='number'||typeof v==='boolean')];
  if(grouped)lines.push([],['Cameras','Mbps each','Hours per day','GB per day'],...input.groups.map((g,i)=>[g.count,g.mbps,g.hours,out.byGroupGB[i]]));
  if(charted)lines.push([],['Capacity TB','Estimated days','Fits target'],...out.options.map(o=>[o.tb,o.days,o.enough]));
+ if(out.layouts){
+  const columns=Object.keys(out.layouts[0]);
+  lines.push([],columns,...out.layouts.map(r=>columns.map(c=>r[c])));
+ }
  if(out.bands)lines.push(['fit',out.fit],[],['Age from','Age until','Rules','Min %','Max %','Min GB','Max GB'],...out.bands.map(b=>[b.start,b.end,b.rules.join(' + '),b.lowPct,b.highPct,b.lowGB,b.highGB]));
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([lines.map(row=>row.join(',')).join('\r\n')],{type:'text/csv'}));
