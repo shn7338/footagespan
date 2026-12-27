@@ -19,8 +19,8 @@ const indexToken=process.env.INDEX_FILE;
 if(indexToken&&/^[a-f0-9]{32}$/.test(indexToken))save(indexToken+'.txt',indexToken);
 const ad=slot?`<aside class="ad"><small>Advertisement</small><ins class="adsbygoogle" style="display:block" data-ad-client="ca-${pub}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></aside>`:'';
 function layout(url,title,lead,main,task='',noindex=false){
- const links=[['/','Storage'],['/nvr-upgrade','Upgrade'],['/motion-recording','Motion'],['/clip-bitrate','Bitrate']];
- const nav=links.map(([p,n])=>`<a href="${p}" ${url===p?'aria-current="page"':''}>${n}</a>`).join('');
+ const names={plan:'Storage',upgrade:'Upgrade',motion:'Motion',bitrate:'Bitrate',budget:'Budget',retention:'Frigate'};
+ const nav=Object.entries(names).map(([k,n])=>`<a href="${path[k]}" aria-label="${n} · ${links[k]}" ${url===path[k]?'aria-current="page"':''}>${n}</a>`).join('');
  const adsAllowed=!!task||['/four-cameras','/missing-days','/recording-budget'].includes(url);
  const meta=task?{name:copy[task].heading,applicationCategory:'UtilitiesApplication',operatingSystem:'Any',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}}:{name:title};
  return `<!doctype html>
@@ -55,7 +55,7 @@ for(const [task,c] of Object.entries(copy)){
  <div class="actions"><button id="copy" data-export>Copy plan link</button><button id="csv" data-export>Save CSV</button><button id="print" data-export>Print</button></div><span id="status" role="status"></span></div></section>
  ${out.options?`<section class="card" id="compare">${compare(out)}</section>`:''}
  ${out.bands?`<section class="card" id="timeline">${timeline(out)}</section>`:''}
- ${home?'<div class="sponsorlink"><a href="/sponsor">Sponsor this calculator ↗</a></div>':''}
+ ${home?'<div class="sponsorlink" id="sponsorship"><a href="/sponsor">Sponsor this calculator ↗</a></div>':''}
  <div class="read"><article>${c.article}</article>${guideList(url)}</div>`;
  save(url==='/'?'index.html':url.slice(1)+'.html',layout(url,c.title,c.lead,main,task));
  tools.push({task,url:origin+url,description:c.lead,example:input,output:Object.fromEntries(Object.entries(out).filter(([k])=>k!=='options')),inputs:config[task].map(([key,label,min,max,step,unit])=>({key,label,min,max,integer:step===1,unit})),...(home?{groups:'1–12 groups of {count: integer 1–1000, mbps: 0.001–1000, hours: 0.001–24}'}:{})});
